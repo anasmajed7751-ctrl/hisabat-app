@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>نظام المحاسبة - Hisabat</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --accent: #0284c7;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  .header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header h1 { margin: 0; font-size: 18px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    background: rgba(255,255,255,0.12); border: none; color: #fff; padding: 7px 10px;
+    border-radius: 8px; font-size: 13px; cursor: pointer;
+  }
+  .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06); border: 1px solid var(--border);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px 0; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; }
+  .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .role-btn {
+    padding: 12px 6px; border-radius: 10px; border: 2px solid var(--border); background: #fff;
+    font-weight: 700; font-size: 15px; cursor: pointer; text-align: center;
+  }
+  .role-btn.active { border-color: var(--primary); background: #f0fdfa; color: var(--primary-dark); }
+  .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 14px 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); }
+  .dot.filled { background: var(--primary); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .key {
+    padding: 15px; font-size: 20px; font-weight: 700; border: 1px solid var(--border);
+    border-radius: 12px; background: #f8fafc; cursor: pointer;
+  }
+  .key:active { background: #e2e8f0; }
+  .key.action { background: var(--primary); color: #fff; border: none; font-size: 16px; }
+  .key.clear { background: #fee2e2; color: var(--danger); border: none; font-size: 15px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: 15px; margin-bottom: 10px; background: #f8fafc;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px;
+    font-weight: 700; cursor: pointer; color: #fff; background: var(--primary);
+  }
+  .btn-accent { background: var(--accent); }
+  .btn-danger { background: var(--danger); }
+  .btn-warning { background: var(--warning); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .cashbox-banner {
+    background: linear-gradient(135deg, #0f766e, #115e59); color: #fff;
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .cashbox-amount { font-size: 28px; font-weight: 800; margin: 6px 0; }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .stat-box { background: rgba(255,255,255,0.12); padding: 10px; border-radius: 10px; }
+  .stat-box small { display: block; font-size: 11px; opacity: 0.9; }
+  .stat-box strong { font-size: 15px; }
+  .list-item {
+    padding: 10px; border-bottom: 1px solid var(--border); display: flex;
+    justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .badge-in { background: #dcfce7; color: #166534; }
+  .badge-out { background: #fee2e2; color: #991b1b; }
+  .badge-debt { background: #fef3c7; color: #92400e; }
+  .hidden { display: none !important; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: flex;
+    align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; }
+  .sync-status { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #334155; }
+  .sync-ok { background: #15803d; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>نظام المحاسبة</h1>
+    <span id="syncBadge" class="sync-status">تخزين محلي</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="openCloudModal()">السحابة</button>
+    <button id="logoutBtn" class="btn-icon hidden" onclick="logout()">خروج</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView" class="card">
+    <div class="card-title">تسجيل الدخول — اختر الحساب وأدخل الرمز السري</div>
+    <div class="role-tabs">
+      <button class="role-btn active" id="tab-omar" onclick="selectLoginRole('omar')">عمر</button>
+      <button class="role-btn" id="tab-mohammed" onclick="selectLoginRole('mohammed')">محمد</button>
+      <button class="role-btn" id="tab-manager" onclick="selectLoginRole('manager')">المدير</button>
+    </div>
+    <div class="pin-dots">
+      <div class="dot" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+    </div>
+    <div id="loginError" style="color:var(--danger);text-align:center;font-size:13px;min-height:18px;margin-bottom:8px;"></div>
+    <div class="keypad">
+      <button class="key" onclick="pressKey('1')">1</button>
+      <button class="key" onclick="pressKey('2')">2</button>
+      <button class="key" onclick="pressKey('3')">3</button>
+      <button class="key" onclick="pressKey('4')">4</button>
+      <button class="key" onclick="pressKey('5')">5</button>
+      <button class="key" onclick="pressKey('6')">6</button>
+      <button class="key" onclick="pressKey('7')">7</button>
+      <button class="key" onclick="pressKey('8')">8</button>
+      <button class="key" onclick="pressKey('9')">9</button>
+      <button class="key clear" onclick="clearPin()">مسح</button>
+      <button class="key" onclick="pressKey('0')">0</button>
+      <button class="key action" onclick="submitLogin()">دخول</button>
+    </div>
+  </div>
+
+  <!-- شريط عودة المدير -->
+  <div id="managerBackBar" class="card hidden" style="background:#eff6ff;border-color:#bfdbfe;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong id="managerViewingLabel">معاينة حساب</strong>
+      <button class="btn-icon" style="background:var(--accent);" onclick="renderManagerView()">العودة للوحة المدير</button>
+    </div>
+  </div>
+
+  <!-- واجهة عمر -->
+  <div id="omarView" class="hidden">
+    <div class="card">
+      <div class="card-title">1. تسجيل الوارد اليومي (عمر)</div>
+      <label>المبلغ الوارد الكلي</label>
+      <input type="number" id="omarInflowAmount" placeholder="0">
+      <label>ملاحظة / مصدر الوارد</label>
+      <input type="text" id="omarInflowNote" placeholder="مثال: مبيعات اليوم">
+      <button class="btn" onclick="addOmarInflow()">حفظ الوارد في السجل</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. توزيع الوارد (عمر)</div>
+      <div class="row-2">
+        <div>
+          <label>حصة الشركة</label>
+          <input type="number" id="omarCompanyShare" placeholder="0" oninput="calcOmarProfit()">
+        </div>
+        <div>
+          <label>تحويل إلى محمد</label>
+          <input type="number" id="omarTransferToMohammed" placeholder="0" oninput="calcOmarProfit()">
+        </div>
+      </div>
+      <label>المبلغ الموزع الكلي</label>
+      <input type="number" id="omarDistTotal" placeholder="0" oninput="calcOmarProfit()">
+      <div style="background:#f0fdfa;padding:10px;border-radius:10px;margin-bottom:10px;font-size:14px;">
+        صافي ربح عمر المحسوب: <strong id="omarProfitPreview">0</strong>
+      </div>
+      <button class="btn btn-accent" onclick="distributeOmar()">تنفيذ التوزيع والتحويل لمحمد</button>
+    </div>
+
+    <!-- الصندوق التراكمي لعمر أسفل التوزيع -->
+    <div class="cashbox-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span>الصندوق التراكمي — عمر</span>
+        <button class="btn-icon" style="background:#dc2626;" onclick="openExpenseModal('omar')">خصم مصاريف</button>
+      </div>
+      <div class="cashbox-amount" id="omarCashboxTotal">0</div>
+      <div class="stat-grid">
+        <div class="stat-box"><small>إجمالي الأرباح</small><strong id="omarStatProfit">0</strong></div>
+        <div class="stat-box"><small>حصة الشركة</small><strong id="omarStatCompany">0</strong></div>
+        <div class="stat-box"><small>محوّل لمحمد</small><strong id="omarStatTransferred">0</strong></div>
+        <div class="stat-box"><small>مصاريف وديون</small><strong id="omarStatOut">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">الديون المرتبطة بصندوق عمر</div>
+      <div class="row-2">
+        <input type="text" id="omarDebtName" placeholder="اسم الشخص">
+        <input type="number" id="omarDebtAmount" placeholder="المبلغ">
+      </div>
+      <button class="btn btn-warning" onclick="addDebt('omar')">إضافة دين (يُخصم من الصندوق)</button>
+      <div id="omarDebtsList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">سجل عمليات عمر</div>
+      <div id="omarLogsList"></div>
+    </div>
+  </div>
+
+  <!-- واجهة محمد -->
+  <div id="mohammedView" class="hidden">
+    <div class="card">
+      <div class="card-title">1. الدفعات المستلمة من عمر</div>
+      <div id="mohammedPendingBatches"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. تقسيم الدفعة المستلمة (محمد)</div>
+      <label>المبلغ المستلم للتقسيم</label>
+      <input type="number" id="mohReceivedAmount" placeholder="0" oninput="calcMohProfit()">
+      <label>مستحقات التجار</label>
+      <input type="number" id="mohMerchantsShare" placeholder="0" oninput="calcMohProfit()">
+      <div style="background:#f0fdfa;padding:10px;border-radius:10px;margin-bottom:10px;font-size:14px;">
+        الباقي كربح لمحمد: <strong id="mohProfitPreview">0</strong>
+      </div>
+      <button class="btn btn-accent" onclick="splitMohammedBatch()">حفظ التقسيم وإضافة الربح للصندوق</button>
+    </div>
+
+    <!-- الصندوق التراكمي لمحمد أسفل التقسيم -->
+    <div class="cashbox-banner" style="background:linear-gradient(135deg,#0369a1,#075985);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span>الصندوق التراكمي — محمد</span>
+        <button class="btn-icon" style="background:#dc2626;" onclick="openExpenseModal('mohammed')">خصم مصاريف</button>
+      </div>
+      <div class="cashbox-amount" id="mohCashboxTotal">0</div>
+      <div class="stat-grid">
+        <div class="stat-box"><small>إجمالي أرباح محمد</small><strong id="mohStatProfit">0</strong></div>
+        <div class="stat-box"><small>مستحقات التجار</small><strong id="mohStatMerchants">0</strong></div>
+        <div class="stat-box"><small>إجمالي المستلم</small><strong id="mohStatReceived">0</strong></div>
+        <div class="stat-box"><small>مصاريف وديون</small><strong id="mohStatOut">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">الديون المرتبطة بصندوق محمد</div>
+      <div class="row-2">
+        <input type="text" id="mohDebtName" placeholder="اسم الشخص">
+        <input type="number" id="mohDebtAmount" placeholder="المبلغ">
+      </div>
+      <button class="btn btn-warning" onclick="addDebt('mohammed')">إضافة دين (يُخصم من الصندوق)</button>
+      <div id="mohDebtsList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">سجل عمليات محمد</div>
+      <div id="mohLogsList"></div>
+    </div>
+  </div>
+
+  <!-- واجهة المدير -->
+  <div id="managerView" class="hidden">
+    <div class="cashbox-banner" style="background:linear-gradient(135deg,#1e293b,#0f172a);">
+      <div>إجمالي السيولة في الصندوقين (عمر + محمد)</div>
+      <div class="cashbox-amount" id="mgrTotalCash">0</div>
+      <div class="stat-grid">
+        <div class="stat-box"><small>صندوق عمر</small><strong id="mgrOmarCash">0</strong></div>
+        <div class="stat-box"><small>صندوق محمد</small><strong id="mgrMohCash">0</strong></div>
+        <div class="stat-box"><small>أرباح عمر</small><strong id="mgrOmarProfit">0</strong></div>
+        <div class="stat-box"><small>أرباح محمد</small><strong id="mgrMohProfit">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">الدخول المباشر لشاشات المحاسبين</div>
+      <div class="row-2">
+        <button class="btn" onclick="managerInspect('omar')">فتح شاشة عمر</button>
+        <button class="btn btn-accent" onclick="managerInspect('mohammed')">فتح شاشة محمد</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">تغيير الرموز السرية (PIN)</div>
+      <div class="row-2">
+        <div>
+          <label>رمز عمر</label>
+          <input type="text" id="pinOmarInput" maxlength="4">
+        </div>
+        <div>
+          <label>رمز محمد</label>
+          <input type="text" id="pinMohInput" maxlength="4">
+        </div>
+      </div>
+      <label>رمز المدير</label>
+      <input type="text" id="pinMgrInput" maxlength="4">
+      <button class="btn btn-outline" onclick="savePins()">حفظ الرموز الجديدة</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة خصم المصاريف -->
+<div id="expenseModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="card-title">خصم مصاريف من الصندوق</div>
+    <input type="hidden" id="expenseOwner">
+    <label>مبلغ المصروف</label>
+    <input type="number" id="expenseAmount" placeholder="0">
+    <label>سبب الصرف</label>
+    <input type="text" id="expenseNote" placeholder="مثال: نقل / قرطاسية / مصاريف يومية">
+    <div class="row-2">
+      <button class="btn btn-danger" onclick="submitExpense()">تأكيد الخصم</button>
+      <button class="btn btn-outline" onclick="closeExpenseModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة المزامنة السحابية -->
+<div id="cloudModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="card-title">المزامنة السحابية بين الهواتف الثلاثة</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">
+      ضع رابط قاعدة بيانات Firebase Realtime Database لمزامنة البيانات لحظياً بين هاتف عمر ومحمد والمدير.
+    </p>
+    <label>رابط Firebase Database URL</label>
+    <input type="text" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <button class="btn" style="margin-bottom:8px;" onclick="saveCloudConfig()">حفظ وربط السحابة</button>
+    <button class="btn btn-accent" style="margin-bottom:8px;" onclick="copyShareLink()">نسخ رابط الربط للهواتف الأخرى</button>
+    <button class="btn btn-outline" onclick="closeCloudModal()">إغلاق</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  pins: { omar: '1111', mohammed: '2222', manager: '0000' },
+  omar: { cashbox: 0, profit: 0, companyShare: 0, transferred: 0, expenses: 0, logs: [], debts: [] },
+  mohammed: { cashbox: 0, profit: 0, merchants: 0, received: 0, expenses: 0, pendingBatches: [], logs: [], debts: [] }
+};
+
+let appData = JSON.parse(localStorage.getItem('hisabat_data_v1')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let firebaseUrl = localStorage.getItem('hisabat_fb_url') || '';
+let selectedRole = 'omar';
+let currentPin = '';
+let loggedRole = null;
+
+// قراءة رابط Firebase من الرابط المشترك إن وجد
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('fb')) {
+  firebaseUrl = decodeURIComponent(urlParams.get('fb'));
+  localStorage.setItem('hisabat_fb_url', firebaseUrl);
+}
+
+function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+function saveData() {
+  localStorage.setItem('hisabat_data_v1', JSON.stringify(appData));
+  if (firebaseUrl) {
+    const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/hisabat_state.json';
+    fetch(cleanUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(appData)
+    }).then(() => updateSyncBadge(true)).catch(() => updateSyncBadge(false));
+  }
+}
+
+async function pullFromCloud() {
+  if (!firebaseUrl) return;
+  try {
+    const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/hisabat_state.json';
+    const res = await fetch(cleanUrl);
+    const remote = await res.json();
+    if (remote && remote.pins) {
+      appData = remote;
+      localStorage.setItem('hisabat_data_v1', JSON.stringify(appData));
+      updateSyncBadge(true);
+      refreshCurrentView();
+    }
+  } catch (e) {
+    updateSyncBadge(false);
+  }
+}
+
+function updateSyncBadge(ok) {
+  const el = document.getElementById('syncBadge');
+  if (!firebaseUrl) { el.textContent = 'تخزين محلي'; el.className = 'sync-status'; return; }
+  el.textContent = ok ? 'متزامن سحابياً' : 'تعذر الاتصال بالسحابة';
+  el.className = ok ? 'sync-status sync-ok' : 'sync-status';
+}
+
+function selectLoginRole(role) {
+  selectedRole = role;
+  currentPin = '';
+  updateDots();
+  document.getElementById('loginError').textContent = '';
+  ['omar', 'mohammed', 'manager'].forEach(r => {
+    document.getElementById('tab-' + r).classList.toggle('active', r === role);
+  });
+}
+
+function pressKey(k) {
+  if (currentPin.length < 4) {
+    currentPin += k;
+    updateDots();
+    if (currentPin.length === 4) submitLogin();
+  }
+}
+
+function clearPin() { currentPin = ''; updateDots(); document.getElementById('loginError').textContent = ''; }
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('d' + i).classList.toggle('filled', i < currentPin.length);
+  }
+}
+
+function submitLogin() {
+  const expected = (appData.pins && appData.pins[selectedRole]) || DEFAULT_DATA.pins[selectedRole];
+  if (currentPin === expected) {
+    loggedRole = selectedRole;
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    refreshCurrentView();
+  } else {
+    document.getElementById('loginError').textContent = 'الرمز السري غير صحيح';
+    currentPin = '';
+    updateDots();
+  }
+}
+
+function logout() {
+  loggedRole = null;
+  currentPin = '';
+  updateDots();
+  hideAllViews();
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('logoutBtn').classList.add('hidden');
+}
+
+function hideAllViews() {
+  ['omarView', 'mohammedView', 'managerView', 'managerBackBar'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+function refreshCurrentView() {
+  if (!loggedRole) return;
+  if (loggedRole === 'omar') renderOmarView();
+  else if (loggedRole === 'mohammed') renderMohammedView();
+  else if (loggedRole === 'manager') renderManagerView();
+}
+
+function renderOmarView(isManagerPreview = false) {
+  hideAllViews();
+  if (isManagerPreview) {
+    document.getElementById('managerBackBar').classList.remove('hidden');
+    document.getElementById('managerViewingLabel').textContent = 'معاينة المدير: شاشة عمر';
+  }
+  document.getElementById('omarView').classList.remove('hidden');
+  const o = appData.omar;
+  document.getElementById('omarCashboxTotal').textContent = fmt(o.cashbox);
+  document.getElementById('omarStatProfit').textContent = fmt(o.profit);
+  document.getElementById('omarStatCompany').textContent = fmt(o.companyShare);
+  document.getElementById('omarStatTransferred').textContent = fmt(o.transferred);
+  document.getElementById('omarStatOut').textContent = fmt(o.expenses);
+
+  const debtsEl = document.getElementById('omarDebtsList');
+  debtsEl.innerHTML = (o.debts || []).map((d, i) => `
+    <div class="list-item">
+      <div><strong>${d.name}</strong> — <span class="badge badge-debt">${fmt(d.amount)}</span></div>
+      ${d.paid ? '<span class="badge badge-in">مسدد</span>' : `<button class="btn-icon" style="background:var(--primary);" onclick="settleDebt('omar',${i})">تسديد</button>`}
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;">لا توجد ديون مسجلة</div>';
+
+  const logsEl = document.getElementById('omarLogsList');
+  logsEl.innerHTML = (o.logs || []).slice().reverse().map(l => `
+    <div class="list-item">
+      <div><strong>${l.title}</strong><br><small style="color:var(--muted);">${l.date}</small></div>
+      <span class="badge ${l.type === 'in' ? 'badge-in' : 'badge-out'}">${fmt(l.amount)}</span>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;">السجل فارغ</div>';
+}
+
+function addOmarInflow() {
+  const amount = Number(document.getElementById('omarInflowAmount').value);
+  const note = document.getElementById('omarInflowNote').value.trim() || 'وارد يومي';
+  if (amount <= 0) return alert('أدخل مبلغاً صحيحاً');
+  appData.omar.cashbox += amount;
+  appData.omar.logs.push({ title: 'وارد: ' + note, amount, type: 'in', date: new Date().toLocaleString('ar-IQ') });
+  document.getElementById('omarInflowAmount').value = '';
+  document.getElementById('omarInflowNote').value = '';
+  saveData();
+  renderOmarView(loggedRole === 'manager');
+}
+
+function calcOmarProfit() {
+  const total = Number(document.getElementById('omarDistTotal').value) || 0;
+  const comp = Number(document.getElementById('omarCompanyShare').value) || 0;
+  const trans = Number(document.getElementById('omarTransferToMohammed').value) || 0;
+  document.getElementById('omarProfitPreview').textContent = fmt(total - comp - trans);
+}
+
+function distributeOmar() {
+  const total = Number(document.getElementById('omarDistTotal').value) || 0;
+  const comp = Number(document.getElementById('omarCompanyShare').value) || 0;
+  const trans = Number(document.getElementById('omarTransferToMohammed').value) || 0;
+  const profit = total - comp - trans;
+  if (total <= 0 || profit < 0) return alert('تأكد من صحة أرقام التوزيع');
+
+  appData.omar.companyShare += comp;
+  appData.omar.transferred += trans;
+  appData.omar.profit += profit;
+  appData.omar.cashbox -= (comp + trans);
+  appData.omar.logs.push({ title: `توزيع (شركة: ${fmt(comp)} | محمد: ${fmt(trans)} | ربح: ${fmt(profit)})`, amount: total, type: 'out', date: new Date().toLocaleString('ar-IQ') });
+
+  if (trans > 0) {
+    appData.mohammed.pendingBatches.push({ amount: trans, date: new Date().toLocaleString('ar-IQ'), received: false });
+  }
+
+  document.getElementById('omarDistTotal').value = '';
+  document.getElementById('omarCompanyShare').value = '';
+  document.getElementById('omarTransferToMohammed').value = '';
+  document.getElementById('omarProfitPreview').textContent = '0';
+  saveData();
+  renderOmarView(loggedRole === 'manager');
+}
+
+function renderMohammedView(isManagerPreview = false) {
+  hideAllViews();
+  if (isManagerPreview) {
+    document.getElementById('managerBackBar').classList.remove('hidden');
+    document.getElementById('managerViewingLabel').textContent = 'معاينة المدير: شاشة محمد';
+  }
+  document.getElementById('mohammedView').classList.remove('hidden');
+  const m = appData.mohammed;
+  document.getElementById('mohCashboxTotal').textContent = fmt(m.cashbox);
+  document.getElementById('mohStatProfit').textContent = fmt(m.profit);
+  document.getElementById('mohStatMerchants').textContent = fmt(m.merchants);
+  document.getElementById('mohStatReceived').textContent = fmt(m.received);
+  document.getElementById('mohStatOut').textContent = fmt(m.expenses);
+
+  const batchesEl = document.getElementById('mohammedPendingBatches');
+  const pending = (m.pendingBatches || []).map((b, idx) => ({ ...b, idx })).filter(b => !b.received);
+  batchesEl.innerHTML = pending.map(b => `
+    <div class="list-item">
+      <div>دفعة محوّلة من عمر: <strong>${fmt(b.amount)}</strong><br><small>${b.date}</small></div>
+      <button class="btn-icon" style="background:var(--primary);" onclick="acceptBatch(${b.idx})">استلام</button>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;">لا توجد دفعات معلّقة من عمر</div>';
+
+  const debtsEl = document.getElementById('mohDebtsList');
+  debtsEl.innerHTML = (m.debts || []).map((d, i) => `
+    <div class="list-item">
+      <div><strong>${d.name}</strong> — <span class="badge badge-debt">${fmt(d.amount)}</span></div>
+      ${d.paid ? '<span class="badge badge-in">مسدد</span>' : `<button class="btn-icon" style="background:var(--primary);" onclick="settleDebt('mohammed',${i})">تسديد</button>`}
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;">لا توجد ديون مسجلة</div>';
+
+  const logsEl = document.getElementById('mohLogsList');
+  logsEl.innerHTML = (m.logs || []).slice().reverse().map(l => `
+    <div class="list-item">
+      <div><strong>${l.title}</strong><br><small style="color:var(--muted);">${l.date}</small></div>
+      <span class="badge ${l.type === 'in' ? 'badge-in' : 'badge-out'}">${fmt(l.amount)}</span>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:13px;">السجل فارغ</div>';
+}
+
+function acceptBatch(idx) {
+  const b = appData.mohammed.pendingBatches[idx];
+  if (!b || b.received) return;
+  b.received = true;
+  appData.mohammed.received += b.amount;
+  appData.mohammed.cashbox += b.amount;
+  document.getElementById('mohReceivedAmount').value = b.amount;
+  calcMohProfit();
+  appData.mohammed.logs.push({ title: 'استلام دفعة من عمر', amount: b.amount, type: 'in', date: new Date().toLocaleString('ar-IQ') });
+  saveData();
+  renderMohammedView(loggedRole === 'manager');
+}
+
+function calcMohProfit() {
+  const rec = Number(document.getElementById('mohReceivedAmount').value) || 0;
+  const merch = Number(document.getElementById('mohMerchantsShare').value) || 0;
+  document.getElementById('mohProfitPreview').textContent = fmt(rec - merch);
+}
+
+function splitMohammedBatch() {
+  const rec = Number(document.getElementById('mohReceivedAmount').value) || 0;
+  const merch = Number(document.getElementById('mohMerchantsShare').value) || 0;
+  const profit = rec - merch;
+  if (rec <= 0 || profit < 0) return alert('تأكد من مبالغ التقسيم');
+
+  appData.mohammed.merchants += merch;
+  appData.mohammed.profit += profit;
+  appData.mohammed.cashbox -= merch;
+  appData.mohammed.logs.push({ title: `تقسيم (تجار: ${fmt(merch)} | ربح محمد: ${fmt(profit)})`, amount: rec, type: 'out', date: new Date().toLocaleString('ar-IQ') });
+
+  document.getElementById('mohReceivedAmount').value = '';
+  document.getElementById('mohMerchantsShare').value = '';
+  document.getElementById('mohProfitPreview').textContent = '0';
+  saveData();
+  renderMohammedView(loggedRole === 'manager');
+}
+
+function openExpenseModal(owner) {
+  document.getElementById('expenseOwner').value = owner;
+  document.getElementById('expenseAmount').value = '';
+  document.getElementById('expenseNote').value = '';
+  document.getElementById('expenseModal').classList.remove('hidden');
+}
+function closeExpenseModal() { document.getElementById('expenseModal').classList.add('hidden'); }
+
+function submitExpense() {
+  const owner = document.getElementById('expenseOwner').value;
+  const amount = Number(document.getElementById('expenseAmount').value);
+  const note = document.getElementById('expenseNote').value.trim() || 'مصروف عام';
+  if (amount <= 0) return alert('أدخل مبلغاً صحيحاً');
+
+  appData[owner].cashbox -= amount;
+  appData[owner].expenses += amount;
+  appData[owner].logs.push({ title: 'خصم مصروف: ' + note, amount, type: 'out', date: new Date().toLocaleString('ar-IQ') });
+  closeExpenseModal();
+  saveData();
+  if (owner === 'omar') renderOmarView(loggedRole === 'manager');
+  else renderMohammedView(loggedRole === 'manager');
+}
+
+function addDebt(owner) {
+  const name = document.getElementById(owner === 'omar' ? 'omarDebtName' : 'mohDebtName').value.trim();
+  const amount = Number(document.getElementById(owner === 'omar' ? 'omarDebtAmount' : 'mohDebtAmount').value);
+  if (!name || amount <= 0) return alert('أدخل الاسم والمبلغ');
+
+  appData[owner].debts.push({ name, amount, paid: false, date: new Date().toLocaleString('ar-IQ') });
+  appData[owner].cashbox -= amount;
+  appData[owner].expenses += amount;
+  appData[owner].logs.push({ title: 'دين على: ' + name, amount, type: 'out', date: new Date().toLocaleString('ar-IQ') });
+
+  document.getElementById(owner === 'omar' ? 'omarDebtName' : 'mohDebtName').value = '';
+  document.getElementById(owner === 'omar' ? 'omarDebtAmount' : 'mohDebtAmount').value = '';
+  saveData();
+  if (owner === 'omar') renderOmarView(loggedRole === 'manager');
+  else renderMohammedView(loggedRole === 'manager');
+}
+
+function settleDebt(owner, idx) {
+  const d = appData[owner].debts[idx];
+  if (!d || d.paid) return;
+  d.paid = true;
+  appData[owner].cashbox += d.amount;
+  appData[owner].expenses -= d.amount;
+  appData[owner].logs.push({ title: 'تسديد دين من: ' + d.name, amount: d.amount, type: 'in', date: new Date().toLocaleString('ar-IQ') });
+  saveData();
+  if (owner === 'omar') renderOmarView(loggedRole === 'manager');
+  else renderMohammedView(loggedRole === 'manager');
+}
+
+function renderManagerView() {
+  hideAllViews();
+  document.getElementById('managerView').classList.remove('hidden');
+  document.getElementById('mgrTotalCash').textContent = fmt(appData.omar.cashbox + appData.mohammed.cashbox);
+  document.getElementById('mgrOmarCash').textContent = fmt(appData.omar.cashbox);
+  document.getElementById('mgrMohCash').textContent = fmt(appData.mohammed.cashbox);
+  document.getElementById('mgrOmarProfit').textContent = fmt(appData.omar.profit);
+  document.getElementById('mgrMohProfit').textContent = fmt(appData.mohammed.profit);
+  document.getElementById('pinOmarInput').value = appData.pins.omar;
+  document.getElementById('pinMohInput').value = appData.pins.mohammed;
+  document.getElementById('pinMgrInput').value = appData.pins.manager;
+}
+
+function managerInspect(role) {
+  if (role === 'omar') renderOmarView(true);
+  else renderMohammedView(true);
+}
+
+function savePins() {
+  const pO = document.getElementById('pinOmarInput').value.trim();
+  const pM = document.getElementById('pinMohInput').value.trim();
+  const pG = document.getElementById('pinMgrInput').value.trim();
+  if (pO.length !== 4 || pM.length !== 4 || pG.length !== 4) return alert('يجب أن يكون كل رمز من 4 أرقام');
+  appData.pins = { omar: pO, mohammed: pM, manager: pG };
+  saveData();
+  alert('تم حفظ الرموز السرية بنجاح');
+}
+
+function openCloudModal() {
+  document.getElementById('firebaseUrlInput').value = firebaseUrl;
+  document.getElementById('cloudModal').classList.remove('hidden');
+}
+function closeCloudModal() { document.getElementById('cloudModal').classList.add('hidden'); }
+
+function saveCloudConfig() {
+  firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+  localStorage.setItem('hisabat_fb_url', firebaseUrl);
+  closeCloudModal();
+  saveData();
+  pullFromCloud();
+}
+
+function copyShareLink() {
+  if (!firebaseUrl) return alert('أدخل رابط Firebase أولاً');
+  const base = window.location.href.split('?')[0];
+  const shareUrl = `${base}?fb=${encodeURIComponent(firebaseUrl)}`;
+  navigator.clipboard.writeText(shareUrl).then(() => alert('تم نسخ رابط الربط! أرسله لهواتف عمر ومحمد والمدير.'));
+}
+
+pullFromCloud();
+setInterval(pullFromCloud, 8000);
+</script>
+</body>
+</html>
